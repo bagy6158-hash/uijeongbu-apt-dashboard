@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>의정부시 아파트 실거래가 대시보드</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="wrap head">
+      <div>
+        <h1>의정부시 아파트 실거래가 대시보드</h1>
+        <p id="stamp" class="muted">데이터를 불러오는 중…</p>
+      </div>
+      <a class="office-chip" href="tel:031-836-0002">
+        <strong>의정부역센트럴박영희공인중개사무소</strong>
+        <span>대표 박영희 · 031-836-0002 · 010-5397-7485</span>
+      </a>
+    </div>
+    <nav class="wrap">
+      <a href="#top10">실거래 TOP10</a><a href="#detail">단지 상세</a><a href="#infra">생활인프라</a>
+      <a href="#commerce">상권정보</a><a href="#change">변동률</a><a href="#years">건축연도별</a><a href="#office">상담문의</a>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <div id="error" class="card error" hidden></div>
+
+    <section id="top10" class="split">
+      <div class="card">
+        <div class="bar">
+          <h2>실거래가 TOP 10</h2>
+          <div class="tabs" id="dealTabs">
+            <button data-t="S" class="on">매매</button><button data-t="J">전세</button><button data-t="W">월세</button>
+          </div>
+        </div>
+        <div class="filters">
+          <label>기간 <select id="period">
+            <option value="1">최근 1개월</option><option value="3">최근 3개월</option>
+            <option value="6">최근 6개월</option><option value="12" selected>최근 1년</option>
+          </select></label>
+          <label>전용면적 <select id="areaBand">
+            <option value="">전체</option><option value="0-60">60㎡ 이하</option>
+            <option value="60-85">60~85㎡</option><option value="85-999">85㎡ 초과</option>
+          </select></label>
+          <label>법정동 <select id="dong"><option value="">전체</option></select></label>
+        </div>
+        <div id="rank"></div>
+        <p class="muted small" id="rankNote"></p>
+      </div>
+      <div class="card mapcard">
+        <div class="bar"><h2>단지 위치</h2><span id="mapName" class="muted"></span></div>
+        <div class="outbtns"><button type="button" class="btn" data-out="print">🖨 인쇄</button><button type="button" class="btn primary" data-out="pdf">📄 PDF 저장</button></div>
+        <div id="map"></div>
+        <p class="muted small" id="mapNote">지도: OpenStreetMap</p>
+      </div>
+    </section>
+
+    <section id="detail" class="card"></section>
+    <section id="infra" class="card"></section>
+    <section id="commerce" class="card"></section>
+
+    <section id="change" class="card">
+      <div class="bar"><h2>최근 1년 가격 변동률</h2>
+        <div class="tabs" id="chgTabs">
+          <button data-t="S" class="on">매매</button><button data-t="J">전세</button><button data-t="W">월세</button>
+        </div>
+      </div>
+      <div id="marketTiles" class="tiles"></div>
+      <h3>의정부시 월별 시세 지수 <span class="muted">(1년 전 = 100)</span></h3>
+      <div id="indexChart" class="chart"></div>
+      <h3>단지별 변동률</h3>
+      <div class="filters">
+        <label>정렬 <select id="chgSort"><option value="1">1개월</option><option value="3">3개월</option><option value="6">6개월</option><option value="12" selected>1년</option></select></label>
+        <label><select id="chgDir"><option value="-1">상승 큰 순</option><option value="1">하락 큰 순</option></select></label>
+        <input id="chgSearch" placeholder="단지명 검색">
+      </div>
+      <div id="chgTable" class="scroll"></div>
+      <p class="muted small" id="chgNote"></p>
+    </section>
+
+    <section id="years" class="card">
+      <div class="bar"><h2>건축연도별 아파트</h2><div class="tabs" id="yearTabs"></div></div>
+      <div class="filters"><input id="yearSearch" placeholder="단지명·동 검색"></div>
+      <div id="yearTable" class="scroll"></div>
+      <p class="muted small">최근 16개월 안에 매매·전월세 신고가 있었던 단지만 표시됩니다. 연식은 건축연도 기준입니다.</p>
+    </section>
+
+    <section id="office" class="card office">
+      <div>
+        <p class="muted">부동산 상담 문의</p>
+        <h2>의정부역센트럴박영희공인중개사무소</h2>
+        <dl>
+          <dt>대표</dt><dd>박영희</dd>
+          <dt>전화</dt><dd><a href="tel:031-836-0002">031-836-0002</a> · <a href="tel:010-5397-7485">010-5397-7485</a></dd>
+          <dt>주소</dt><dd>경기도 의정부시 경의로145번길 14</dd>
+          <dt>등록번호</dt><dd>가-040-3011</dd>
+        </dl>
+      </div>
+      <div id="officeMap"></div>
+    </section>
+
+    <footer class="muted small">
+      실거래가: 국토교통부 실거래가 공개시스템 (공공데이터포털) · 건축물대장: 국토교통부 건축HUB · 상권: 소상공인시장진흥공단 상가(상권)정보 · 주변시설/지도: © OpenStreetMap 기여자.<br>
+      본 자료는 참고용이며, 신고 지연·정정·해제에 따라 실제와 다를 수 있습니다. 거래 전 반드시 공인중개사와 공부(公簿)를 확인하세요.
+    </footer>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="https://unpkg.com/html2canvas@1.4.1/dist/html2canvas.min.js" integrity="sha256-6H5VB5QyLldKH9oMFUmjxw2uWpPZETQXpCkBaDjquMs=" crossorigin=""></script>
+  <script src="https://unpkg.com/jspdf@4.0.0/dist/jspdf.umd.min.js" integrity="sha256-ygaPS4twGnRsaFSr7IbJ47X/UTa1+OGkQQJ1RHtjcw0=" crossorigin=""></script>
+  <script>window.STATIC = true;</script>
+  <script src="app.js"></script>
+  <script src="report.js"></script>
+</body>
+</html>

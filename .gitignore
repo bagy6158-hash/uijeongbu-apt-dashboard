@@ -1,0 +1,5 @@
+.env
+/data/
+/docs.tmp/
+.claude/
+node_modules/
